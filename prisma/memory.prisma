@@ -1,0 +1,43 @@
+enum PrivacyEnum {
+    PUBLIC
+    PRIVATE
+    FRIENDS_ONLY
+}
+
+model Memory {
+  id           String        @map("_id") @id @default(auto()) @db.ObjectId
+  userId       String                    @db.ObjectId
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderNo      String                    @unique
+  coverPhoto   String
+  profilePhoto String
+  fullName     String
+  dateOfBirth  DateTime
+  dateOfDeath  DateTime
+  bio          String
+  country      String
+  city         String
+  relation     String
+  qrCode       String
+  photos       MemoryPhoto[]
+  videos       String[]
+  privacy      PrivacyEnum               @default(PUBLIC)
+
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+
+  @@map("memories")
+}
+
+model MemoryPhoto {
+  id          String   @map("_id") @id @default(auto()) @db.ObjectId
+  memoryId    String               @db.ObjectId
+  memory      Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+
+  imageUrl    String
+  description String?
+
+  createdAt   DateTime             @default(now())
+
+  @@map("memory_photos")
+}

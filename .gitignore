@@ -1,0 +1,12 @@
+node_modules
+# Keep environment variables out of version control
+
+.vercel
+generate-module.ts
+dist
+.env
+.env*
+# uploads
+# .envuploads/
+ .env
+.env.*

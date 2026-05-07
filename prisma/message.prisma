@@ -1,0 +1,34 @@
+model Conversation {
+    id          String    @id @default(auto()) @map("_id") @db.ObjectId
+    user1Id     String    @db.ObjectId
+    user2Id     String    @db.ObjectId
+    lastMessage String?
+    user1       User?     @relation("User1Convarsion", fields: [user1Id], references: [id], onDelete: Cascade)
+    user2       User?     @relation("User2Convarsion", fields: [user2Id], references: [id], onDelete: Cascade)
+    createdAt   DateTime  @default(now())
+    updatedAt   DateTime  @updatedAt
+    messages    Message[]
+
+    @@unique([user1Id, user2Id])
+    @@map("conversations")
+}
+
+
+model Message {
+    id         String   @id @default(auto()) @map("_id") @db.ObjectId
+    senderId   String   @db.ObjectId
+    receiverId String   @db.ObjectId
+    content    String
+    fileUrls   String[] @default([])
+    isRead     Boolean  @default(false)
+    createdAt  DateTime @default(now())
+    updatedAt  DateTime @updatedAt
+
+    sender         User          @relation("SentMessages", fields: [senderId], references: [id])
+    receiver       User          @relation("ReceivedMessages", fields: [receiverId], references: [id])
+    conversationId String?       @db.ObjectId
+    Conversation   Conversation? @relation(fields: [conversationId], references: [id])
+
+    @@map("messages")
+}
+

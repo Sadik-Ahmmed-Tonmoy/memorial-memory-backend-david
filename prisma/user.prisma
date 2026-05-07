@@ -1,0 +1,80 @@
+enum UserRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum Provider {
+  EMAIL
+  GOOGLE
+  FACEBOOK
+} 
+
+enum OTPPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+model User {
+  id           String  @id @default(auto()) @map("_id") @db.ObjectId
+  firstName    String
+  lastName     String
+  email        String  @unique
+  profileImage String?
+  phoneNumber  String?
+  password     String?
+
+  provider Provider   @default(EMAIL)
+  role     UserRole   @default(USER)
+  status   UserStatus @default(ACTIVE)
+
+  admins     Admin?
+  isVerified Boolean @default(false)
+
+  stripeCustomerId String?            @unique
+  sentMessages     Message[]          @relation("SentMessages")
+  receivedMessages Message[]          @relation("ReceivedMessages")
+  user1Convarsion  Conversation[]     @relation("User1Convarsion")
+  user2Convarsion  Conversation[]     @relation("User2Convarsion")
+  orders           Order[]
+  payments         Payment[]
+  notifications    NotificationUser[]
+  memories         Memory[]
+  tokens           Token[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  OTP              OTP[]
+
+  @@map("users")
+}
+
+model OTP {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  code      String
+  purpose   OTPPurpose
+  userId    String     @db.ObjectId
+  user      User       @relation(fields: [userId], references: [id])
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+  used      Boolean    @default(false)
+
+  @@map("otps")
+}
+
+model Admin {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+
+  userId    String   @unique @db.ObjectId // Explicitly set as @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("admins")
+}
